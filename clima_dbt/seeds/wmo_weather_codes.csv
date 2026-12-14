@@ -1,0 +1,29 @@
+weather_code,description,category
+0,Clear sky,clear
+1,Mainly clear,clear
+2,Partly cloudy,cloudy
+3,Overcast,cloudy
+45,Fog,fog
+48,Depositing rime fog,fog
+51,Drizzle: Light,drizzle
+53,Drizzle: Moderate,drizzle
+55,Drizzle: Dense intensity,drizzle
+56,Freezing Drizzle: Light,freezing_precipitation
+57,Freezing Drizzle: Dense intensity,freezing_precipitation
+61,Rain: Slight,rain
+63,Rain: Moderate,rain
+65,Rain: Heavy intensity,rain
+66,Freezing Rain: Light,freezing_precipitation
+67,Freezing Rain: Heavy intensity,freezing_precipitation
+71,Snow fall: Slight,snow
+73,Snow fall: Moderate,snow
+75,Snow fall: Heavy intensity,snow
+77,Snow grains,snow
+80,Rain showers: Slight,rain
+81,Rain showers: Moderate,rain
+82,Rain showers: Violent,rain
+85,Snow showers slight,snow
+86,Snow showers heavy,snow
+95,Thunderstorm: Slight or moderate,thunderstorm
+96,Thunderstorm with slight hail,thunderstorm
+99,Thunderstorm with heavy hail,thunderstorm

@@ -1,0 +1,138 @@
+version: 2
+
+models:
+  - name: dim_location
+    description: "Dimensión de ubicaciones. Una fila por location_code, con nombre y región (seed locations) y coordenadas y elevación reportadas por la API en la respuesta más reciente."
+    columns:
+      - name: location_code
+        description: "Clave primaria. Código de locación (AQP, CUZ, LIM, TRU)."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_open_meteo__responses')
+                field: location_code
+      - name: location_name
+        description: "Nombre de la ciudad."
+        data_tests:
+          - not_null
+      - name: region
+        description: "Departamento al que pertenece la ciudad."
+        data_tests:
+          - not_null
+      - name: latitude
+        description: "Latitud en grados decimales, según la API."
+        data_tests:
+          - not_null
+      - name: longitude
+        description: "Longitud en grados decimales, según la API."
+        data_tests:
+          - not_null
+      - name: elevation_m
+        description: "Elevación en metros sobre el nivel del mar, según la API."
+        data_tests:
+          - not_null
+
+  - name: fct_weather_daily
+    description: "Hechos meteorológicos diarios. Grano: una fila por (location_code, local_date), con local_date en día calendario de Lima (America/Lima). Incluye días parciales; usar is_complete_day para análisis comparables."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [location_code, local_date]
+    columns:
+      - name: location_code
+        description: "Clave foránea a dim_location. Parte de la clave primaria."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_code
+      - name: local_date
+        description: "Fecha calendario en hora local de Lima. Parte de la clave primaria."
+        data_tests:
+          - not_null
+      - name: temperature_min_c
+        description: "Temperatura mínima del día, en °C."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -20
+                max_value: 45
+      - name: temperature_max_c
+        description: "Temperatura máxima del día, en °C."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -20
+                max_value: 45
+      - name: temperature_avg_c
+        description: "Temperatura media de las horas observadas, en °C."
+        data_tests:
+          - not_null
+          # la media de un día parcial está sesgada (p. ej. solo horas nocturnas): se valida solo en días completos
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -20
+                max_value: 45
+              config:
+                where: "is_complete_day"
+      - name: precipitation_total_mm
+        description: "Precipitación acumulada del día, en mm. Parcial si el día es incompleto."
+        data_tests:
+          - not_null
+          # imposible físicamente (negativa): bloquea el build
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+          # sospechosa (> 300 mm/día en estas ciudades): solo avisa
+          - dbt_utils.accepted_range:
+              arguments:
+                max_value: 300
+              config:
+                severity: warn
+      - name: wind_speed_max_kmh
+        description: "Velocidad máxima del viento, en km/h."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 90
+      - name: wind_speed_avg_kmh
+        description: "Velocidad media del viento, en km/h."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 90
+      - name: relative_humidity_avg_pct
+        description: "Humedad relativa media, en %."
+        data_tests:
+          - not_null
+          - between_zero_and:
+              arguments:
+                max_value: 100
+      - name: dominant_weather_category
+        description: "Categoría de clima más frecuente del día."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['clear', 'cloudy', 'fog', 'drizzle', 'rain', 'freezing_precipitation', 'snow', 'thunderstorm']
+      - name: hours_observed
+        description: "Horas con medición en el día local. 24 = día completo."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 24
+      - name: is_complete_day
+        description: "true si hours_observed = 24."
+        data_tests:
+          - not_null

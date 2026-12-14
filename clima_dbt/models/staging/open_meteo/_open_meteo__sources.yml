@@ -1,0 +1,43 @@
+version: 2
+
+sources:
+  - name: open_meteo          # nombre lógico: lo usarás en source('open_meteo', ...)
+    description: Son las respuestas en crudo devueltas por la API Open-meteo
+    database: weather_dw      # opcional, solo si no es la base del perfil
+    schema: raw               # schema real en Postgres
+    tables:
+      - name: open_meteo_responses
+        description: Cada fila representa la respuesta de la API por una ubicación y ventana de fecha.
+        columns:
+          - name: response_id
+            description: Identificador único de la respuesta
+            data_tests:
+              - unique
+              - not_null
+          - name: location_code 
+            description: Código de la ubicación solicitada a la API
+            data_tests:
+              - not_null
+          - name: payload
+            description: Respuesta completa de la API en formato JSON 
+            data_tests:
+              - not_null
+          - name: ingested_at
+            description: Fecha en la que fue consultada  
+            data_tests:
+              - not_null
+          - name: http_status
+            description: Código http de la respuesta
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: [200]
+        loaded_at_field: ingested_at
+        config:
+          freshness:
+            warn_after: {count: 1, period: day}
+            error_after: {count: 3, period: day}
+
+#TODO 
+# test de unicidad compuesta con dbt_utils.unique_combination_of_columns sobre location_code, window_start, window_end

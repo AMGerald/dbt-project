@@ -1,0 +1,54 @@
+version: 2
+
+seeds:
+  - name: wmo_weather_codes
+    description: "Tabla de referencia para traducir weather_code. La tabla WMO Weather interpretation codes de la documentación de Open-Meteo, qué hace (clave para el join con weather_code) y category es una agrupación propia del proyecto."
+    config:
+      column_types:
+        weather_code: integer
+        description: text
+        category: text
+    columns:
+      - name: weather_code
+        description: "Identificador númerico del estado del clima, según la tabla WMO."
+        data_tests:
+          - unique
+          - not_null
+      - name: description
+        description: "Descripción textual en inglés del código, según la tabla WMO."
+        data_tests:
+          - not_null
+      - name: category
+        description: "Agrupación propia del proyecto."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['clear', 'cloudy', 'fog', 'drizzle', 'rain', 'freezing_precipitation', 'snow', 'thunderstorm']
+  - name: locations
+    description: "Catálogo de ubicaciones del proyecto: código usado por la API y su nombre y departamento. Fuente de atributos descriptivos para dim_location."
+    config:
+      column_types:
+        location_code: text
+        location_name: text
+        region: text
+    columns:
+      - name: location_code
+        description: "Identificador de la locación."
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AQP', 'CUZ', 'LIM', 'TRU']
+      - name: location_name
+        description: "Nombre de la ciudad."
+        data_tests:
+          - not_null
+      - name: region
+        description: "Departamento al que pertenece la ciudad."
+        data_tests:
+          - not_null
+
+
+  

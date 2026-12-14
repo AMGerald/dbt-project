@@ -1,0 +1,87 @@
+version: 2
+
+models:
+  - name: int_hourly_measurements_enriched
+    description: "Agrega la interpretación de weather_code en la columna weather_description según la tabla de WMO Weather, y también agrega weather_category que es una agrupación propia del proyecto. Una fila por ubicación y hora UTC."
+    columns:
+      - name: location_code
+        description: "Código de locación, valores posibles (AQP = Arequipa, CUZ = Cusco, LIM = Lima, TRU = Trujillo)."
+        data_tests:
+          - not_null
+      - name: observed_at
+        description: "Hora de medición en UTC (timestamptz)"
+        data_tests:
+          - not_null
+      - name: weather_code
+        description: "Código que representa el estado del tiempo de acuerdo a código WMO 0-99. Por ejemplo: 0 = cielo despejado."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('wmo_weather_codes')
+                field: weather_code
+      - name: weather_description
+        description: "Descripción textual en inglés del código, según la tabla WMO."
+        data_tests:
+          - not_null
+      - name: weather_category
+        description: "Agrupación propia del proyecto definida en el seed wmo_weather_codes."
+        data_tests:
+          - not_null
+      - name: response_id
+        description: "Identificador único de la respuesta. Considerada para trazabilidad."
+        data_tests:
+          - not_null
+      - name: loaded_at
+        description: "Fecha y hora en la que se cargó. Considerada para trazabilidad."
+        data_tests:
+          - not_null
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [location_code, observed_at]
+
+  - name: int_weather_daily
+    description: "Resumen diario por ubicación en día calendario de Lima (America/Lima, UTC-5). Grano: una fila por (location_code, local_date). Incluye días parciales; usar hours_observed / is_complete_day para filtrarlos aguas abajo."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [location_code, local_date]
+    columns:
+      - name: location_code
+        description: "Código de locación (AQP, CUZ, LIM, TRU)."
+        data_tests:
+          - not_null
+      - name: local_date
+        description: "Fecha calendario en hora local de Lima, derivada de observed_at (UTC) con la zona IANA America/Lima."
+        data_tests:
+          - not_null
+      - name: temperature_min_c
+        description: "Temperatura mínima del día local, en °C."
+      - name: temperature_max_c
+        description: "Temperatura máxima del día local, en °C."
+      - name: temperature_avg_c
+        description: "Temperatura media de las horas observadas, en °C."
+      - name: precipitation_total_mm
+        description: "Suma de la precipitación horaria (cada valor acumula la hora anterior). Parcial si el día es incompleto."
+      - name: wind_speed_max_kmh
+        description: "Velocidad máxima del viento, en km/h."
+      - name: wind_speed_avg_kmh
+        description: "Velocidad media del viento, en km/h."
+      - name: relative_humidity_avg_pct
+        description: "Humedad relativa media, en %."
+      - name: dominant_weather_category
+        description: "Categoría de clima más frecuente del día (moda de weather_category)."
+      - name: hours_observed
+        description: "Número de horas con medición en el día local. 24 = día completo."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 24
+      - name: is_complete_day
+        description: "true si hours_observed = 24."
+        data_tests:
+          - not_null
+

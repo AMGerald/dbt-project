@@ -1,0 +1,107 @@
+version: 2
+
+models:
+  - name: stg_open_meteo__responses
+    description: "Es la respuesta que se obtiene de la API. Puede haber varias filas por ubicación y ventana de tiempo"
+    columns:
+      - name: response_id
+        description: Identificador único de la respuesta
+        data_tests:
+          - unique
+          - not_null
+      - name: location_code
+        description: "Es el código de locación"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AQP', 'CUZ', 'LIM', 'TRU']
+      - name: http_status
+        description: "Es el código de respuesta que se obtuvo"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [200]
+      - name: loaded_at
+        description: "La fecha y hora en la que se cargó"
+        data_tests:
+          - not_null
+      - name: api_longitude
+        description: "Coordenada de longitud"
+        data_tests:
+          - not_null
+      - name: api_latitude
+        description: "Coordenada de latitud"
+        data_tests:
+          - not_null
+      - name: api_elevation_m
+        description: "Elevación de la ubicación en metros sobre el nivel del mar"
+        data_tests:
+          - not_null
+  - name: stg_open_meteo__hourly_measurements
+    description: "Medidas tomadas por ubicación y hora en formato UTC, una fila por ubicación y hora."
+    columns:
+      - name: location_code
+        description: "Código de locación, valores posibles (AQP = Arequipa, CUZ = Cusco, LIM = Lima, TRU = Trujillo)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AQP', 'CUZ', 'LIM', 'TRU']
+      - name: observed_at
+        description: "Hora de medición en UTC (timestamptz)"
+        data_tests:
+          - not_null
+      - name: temperature_c
+        description: "Temperatura registrada en grados centigrados."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -15
+                max_value: 45
+      - name: precipitation_mm
+        description: "Precipitación acumulada en la hora anterior, por ejemplo si es de 14:00, hace referencia de 13:00 a 14:00."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+      - name: wind_speed_kmh
+        description: "Velocidad del viento registrada en kilometros por hora."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 90
+      - name: relative_humidity_pct
+        description: "La humedad relativa registrada en porcentaje."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+      - name: weather_code
+        description: "Código que representa el estado del tiempo de acuerdo a código WMO 0-99. Por ejemplo: 0= cielo despejado."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 99
+      - name: response_id
+        description: "Identificador único de la respuesta. Considerada para trazabilidad"
+        data_tests:
+          - not_null
+      - name: loaded_at
+        description: "Fecha y hora en la que se cargó. Considerada para trazabilidad"
+        data_tests:
+          - not_null
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [location_code, observed_at]
