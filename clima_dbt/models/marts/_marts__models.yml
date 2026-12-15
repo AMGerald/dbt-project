@@ -136,3 +136,7 @@ models:
         description: "true si hours_observed = 24."
         data_tests:
           - not_null
+      - name: last_loaded_at
+        description: "Carga más reciente (loaded_at) que aportó horas a este día. Marca de agua del incremental: el hecho recalcula los días con cargas posteriores a la última ya procesada."
+        data_tests:
+          - not_null

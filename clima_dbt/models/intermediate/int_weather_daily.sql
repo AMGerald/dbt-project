@@ -2,12 +2,11 @@ with hourly as (
     select * from {{ ref('int_hourly_measurements_enriched') }}
 ),
 
--- Paso clave: pasar de UTC al día calendario de Lima ANTES de agrupar.
--- `timestamptz at time zone 'America/Lima'` devuelve un timestamp local sin zona.
+-- Paso clave: pasar de UTC al día calendario de Lima ANTES de agrupar (ver macro local_date).
 localized as (
     select
         *,
-        (observed_at at time zone 'America/Lima')::date as local_date
+        {{ local_date('observed_at') }} as local_date
     from hourly
 ),
 
@@ -30,7 +29,10 @@ daily as (
         -- categoría más frecuente del día (moda); ante empate, Postgres devuelve la primera en orden
         mode() within group (order by weather_category) as dominant_weather_category,
 
-        count(*) as hours_observed
+        count(*) as hours_observed,
+
+        -- carga más reciente que aportó horas a este día: marca de agua del incremental del mart
+        max(loaded_at) as last_loaded_at
     from localized
     group by location_code, local_date
 )

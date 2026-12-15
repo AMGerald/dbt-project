@@ -1,0 +1,34 @@
+snapshots:
+  - name: snap_dim_location
+    description: "Historial (SCD tipo 2) de dim_location. Cada cambio en nombre, región o ubicación física cierra la versión anterior (dbt_valid_to) y abre una nueva. La versión vigente tiene dbt_valid_to nulo."
+    relation: ref('dim_location')
+    config:
+      schema: snapshots
+      unique_key: location_code
+      strategy: check
+      check_cols: [location_name, region, latitude, longitude, elevation_m]
+    columns:
+      - name: location_code
+        description: "Código de locación (AQP, CUZ, LIM, TRU). Clave del snapshot."
+      - name: location_name
+        description: "Nombre de la ciudad."
+      - name: region
+        description: "Departamento al que pertenece la ciudad."
+      - name: latitude
+        description: "{{ doc('latitude') }}"
+      - name: longitude
+        description: "{{ doc('longitude') }}"
+      - name: elevation_m
+        description: "{{ doc('elevation') }}"
+      - name: dbt_scd_id
+        description: "Identificador único de la versión (hash de la clave y el momento del cambio). Generado por dbt."
+      - name: dbt_updated_at
+        description: "Momento en que dbt detectó y registró esta versión. Generado por dbt."
+      - name: dbt_valid_from
+        description: "Inicio de vigencia de esta versión. Generado por dbt."
+      - name: dbt_valid_to
+        description: "Fin de vigencia de esta versión; nulo si es la versión vigente. Generado por dbt."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [location_code, dbt_valid_from]

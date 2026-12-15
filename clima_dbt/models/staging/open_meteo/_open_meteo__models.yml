@@ -39,6 +39,14 @@ models:
         description: "Elevación de la ubicación en metros sobre el nivel del mar"
         data_tests:
           - not_null
+      - name: window_start_date
+        description: "{{ doc('window_start_date') }}"
+      - name: window_end_date
+        description: "{{ doc('window_end_date') }}"
+      - name: dag_run_id
+        description: "{{ doc('dag_run_id') }}"
+      - name: payload
+        description: "Respuesta completa de la API en formato JSON (jsonb). Se expande a filas horarias en stg_open_meteo__hourly_measurements."
   - name: stg_open_meteo__hourly_measurements
     description: "Medidas tomadas por ubicación y hora en formato UTC, una fila por ubicación y hora."
     columns:
@@ -54,7 +62,7 @@ models:
         data_tests:
           - not_null
       - name: temperature_c
-        description: "Temperatura registrada en grados centigrados."
+        description: "{{ doc('temperature_c') }}"
         data_tests:
           - not_null
           - dbt_utils.accepted_range:
@@ -62,7 +70,7 @@ models:
                 min_value: -15
                 max_value: 45
       - name: precipitation_mm
-        description: "Precipitación acumulada en la hora anterior, por ejemplo si es de 14:00, hace referencia de 13:00 a 14:00."
+        description: "{{ doc('precipitation_mm') }}"
         data_tests:
           - not_null
           - dbt_utils.accepted_range:
@@ -70,7 +78,7 @@ models:
                 min_value: 0
                 max_value: 100
       - name: wind_speed_kmh
-        description: "Velocidad del viento registrada en kilometros por hora."
+        description: "{{ doc('wind_speed_kmh') }}"
         data_tests:
           - not_null
           - dbt_utils.accepted_range:
@@ -78,7 +86,7 @@ models:
                 min_value: 0
                 max_value: 90
       - name: relative_humidity_pct
-        description: "La humedad relativa registrada en porcentaje."
+        description: "{{ doc('relative_humidity_pct') }}"
         data_tests:
           - not_null
           - dbt_utils.accepted_range:
@@ -101,6 +109,18 @@ models:
         description: "Fecha y hora en la que se cargó. Considerada para trazabilidad"
         data_tests:
           - not_null
+      - name: latitude
+        description: "{{ doc('latitude') }}"
+      - name: longitude
+        description: "{{ doc('longitude') }}"
+      - name: elevation
+        description: "{{ doc('elevation') }}"
+      - name: dag_run_id
+        description: "{{ doc('dag_run_id') }}"
+      - name: window_start_date
+        description: "{{ doc('window_start_date') }}"
+      - name: window_end_date
+        description: "{{ doc('window_end_date') }}"
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:

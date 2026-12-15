@@ -1,0 +1,25 @@
+version: 2
+
+macros:
+  - name: local_date
+    description: "Convierte un timestamptz (UTC) al día calendario local con nombre de zona IANA. Debe aplicarse antes de agrupar por día. Zona: argumento, o variable local_timezone, o America/Lima por defecto."
+    arguments:
+      - name: timestamp_column
+        type: string
+        description: "Columna o expresión timestamptz a convertir."
+      - name: timezone
+        type: string
+        description: "Zona IANA (por ejemplo America/Lima). Opcional."
+
+  - name: test_between_zero_and
+    description: "Test genérico: devuelve las filas cuyo valor es negativo o supera max_value. Ignora nulos (para eso existe not_null)."
+    arguments:
+      - name: model
+        type: relation
+        description: "Modelo sobre el que se aplica el test (lo inyecta dbt)."
+      - name: column_name
+        type: string
+        description: "Columna a validar (lo inyecta dbt)."
+      - name: max_value
+        type: number
+        description: "Valor máximo permitido, inclusivo."

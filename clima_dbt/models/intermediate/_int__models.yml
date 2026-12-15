@@ -36,6 +36,26 @@ models:
         description: "Fecha y hora en la que se cargó. Considerada para trazabilidad."
         data_tests:
           - not_null
+      - name: temperature_c
+        description: "{{ doc('temperature_c') }}"
+      - name: precipitation_mm
+        description: "{{ doc('precipitation_mm') }}"
+      - name: wind_speed_kmh
+        description: "{{ doc('wind_speed_kmh') }}"
+      - name: relative_humidity_pct
+        description: "{{ doc('relative_humidity_pct') }}"
+      - name: latitude
+        description: "{{ doc('latitude') }}"
+      - name: longitude
+        description: "{{ doc('longitude') }}"
+      - name: elevation
+        description: "{{ doc('elevation') }}"
+      - name: dag_run_id
+        description: "{{ doc('dag_run_id') }}"
+      - name: window_start_date
+        description: "{{ doc('window_start_date') }}"
+      - name: window_end_date
+        description: "{{ doc('window_end_date') }}"
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -82,6 +102,10 @@ models:
                 max_value: 24
       - name: is_complete_day
         description: "true si hours_observed = 24."
+        data_tests:
+          - not_null
+      - name: last_loaded_at
+        description: "Carga más reciente (loaded_at) que aportó horas a este día. Marca de agua del incremental: el hecho recalcula los días con cargas posteriores a la última ya procesada."
         data_tests:
           - not_null
 

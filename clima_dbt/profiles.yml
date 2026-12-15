@@ -1,0 +1,16 @@
+# Perfil SIN secretos: todo viene de variables de entorno.
+# dbt busca primero un profiles.yml en el directorio actual y luego en ~/.dbt/.
+# - Local (WSL):   DBT_HOST y DBT_PORT sin definir -> localhost:5433 (puerto publicado de Docker).
+# - Airflow:       DBT_HOST=warehouse-db y DBT_PORT=5432 (red interna de Docker).
+clima_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DBT_HOST', 'localhost') }}"
+      port: "{{ env_var('DBT_PORT', '5433') | as_number }}"
+      user: "{{ env_var('WAREHOUSE_USER') }}"
+      password: "{{ env_var('WAREHOUSE_PASSWORD') }}"
+      dbname: "{{ env_var('WAREHOUSE_DB') }}"
+      schema: dbt_dev
+      threads: 4

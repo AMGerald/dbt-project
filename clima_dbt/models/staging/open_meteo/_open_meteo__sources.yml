@@ -7,7 +7,14 @@ sources:
     schema: raw               # schema real en Postgres
     tables:
       - name: open_meteo_responses
-        description: Cada fila representa la respuesta de la API por una ubicación y ventana de fecha.
+        description: Cada fila representa la respuesta de la API por una ubicación y ventana de fecha. La carga es append-only, así que una misma ventana puede aparecer varias veces si el DAG se reejecuta; staging deduplica por (location_code, observed_at) quedándose con la carga más reciente.
+        data_tests:
+          # Informativo: las recargas de una ventana son esperables (ver descripción), por eso warn y no error.
+          - dbt_utils.unique_combination_of_columns:
+              arguments:
+                combination_of_columns: [location_code, window_start, window_end]
+              config:
+                severity: warn
         columns:
           - name: response_id
             description: Identificador único de la respuesta
@@ -38,6 +45,3 @@ sources:
           freshness:
             warn_after: {count: 1, period: day}
             error_after: {count: 3, period: day}
-
-#TODO 
-# test de unicidad compuesta con dbt_utils.unique_combination_of_columns sobre location_code, window_start, window_end
